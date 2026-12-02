@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -186,13 +187,10 @@ fun GeomancyMasterApp() {
                     }
                     if (chart.isNotEmpty()) {
                         Spacer(Modifier.height(12.dp))
-                        Text("COMPLETE SHIELD CHART", color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                        Text("All 15 standard positions are shown, plus the additional Reconciler.", color = Cream, fontSize = 12.sp)
-                        ChartSection("THE FOUR MOTHERS", chart.take(4))
-                        ChartSection("THE FOUR DAUGHTERS", chart.drop(4).take(4))
-                        ChartSection("THE FOUR NIECES", chart.drop(8).take(4))
-                        ChartSection("WITNESSES", chart.drop(12).take(2))
-                        ChartSection("JUDGEMENT", chart.drop(14).take(2))
+                        Text("SHIELD CHART", color = Gold, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                        Text("Figures are arranged in chart rows. Scroll sideways if needed and tap a figure to reveal its meaning.", color = Cream, fontSize = 12.sp)
+                        ShieldChartDiagram(chart)
+                        Text("* Reconciler is an optional additional figure; the traditional Shield Chart has 15 positions.", color = Cream.copy(alpha = .7f), fontSize = 10.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(onClick = { saveReading() }) { Text("SAVE") }
                             OutlinedButton(onClick = { shareReading() }) { Text("SHARE / EXPORT") }
@@ -258,6 +256,40 @@ fun GeomancyMasterApp() {
             }
             Spacer(Modifier.height(18.dp))
             Text("Study note: the sixteen dot patterns and parity addition are the shared structural basis. Interpretations, astrological correspondences and house techniques vary between historical schools. This app is a study aid, not a guaranteed prediction.", color = Cream.copy(alpha = .75f), fontSize = 11.sp)
+        }
+    }
+}
+
+@Composable
+private fun ShieldChartDiagram(chart: List<ChartItem>) {
+    val rows = listOf(
+        Pair("MOTHERS", chart.take(4)),
+        Pair("DAUGHTERS", chart.drop(4).take(4)),
+        Pair("NIECES", chart.drop(8).take(4)),
+        Pair("WITNESSES", chart.drop(12).take(2)),
+        Pair("FINAL JUDGEMENT", chart.drop(14).take(2))
+    )
+    Column(Modifier.fillMaxWidth().background(Color(0xFF092219), RoundedCornerShape(14.dp)).padding(8.dp)) {
+        rows.forEach { (title, items) ->
+            if (items.isNotEmpty()) {
+                Text(title, color = Gold, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp, bottom = 3.dp))
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items.forEach { item ->
+                        var expanded by remember(item.position, item.figure.pattern) { mutableStateOf(false) }
+                        Card(Modifier.width(112.dp).clickable { expanded = !expanded }, shape = RoundedCornerShape(8.dp), colors = CardDefaults.cardColors(containerColor = Panel)) {
+                            Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(item.position.uppercase(), color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.height(5.dp))
+                                Text(item.figure.symbol, color = Cream, fontSize = 19.sp, lineHeight = 20.sp)
+                                Spacer(Modifier.height(4.dp))
+                                Text(item.figure.name, color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(item.figure.pattern, color = Cream.copy(alpha = .65f), fontSize = 9.sp)
+                                if (expanded) Text(item.figure.meaning, color = Cream, fontSize = 10.sp)
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
